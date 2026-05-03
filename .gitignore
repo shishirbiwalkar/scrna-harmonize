@@ -1,0 +1,29 @@
+# Nextflow work directory and cache
+work/
+.nextflow/
+.nextflow.log*
+
+# Raw data (re-downloadable from GEO)
+geo_data/
+
+# Large analysis outputs (binary/data files), keep plots
+results/*
+!results/plots
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# R
+.Rhistory
+.RData
+*.rds
+*.RDS
+
+# macOS
+.DS_Store
+
+# Claude Code local settings
+.claude/settings.local.json

@@ -1,0 +1,76 @@
+FROM rocker/r-ver:4.4.2
+
+#system libs for R packages and HDF5
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libhdf5-dev \
+    libcurl4-openssl-dev \
+    libssl-dev \
+    libxml2-dev \
+    libpng-dev \
+    libjpeg-dev \
+    libglpk-dev \
+    libgit2-dev \
+    libfontconfig1-dev \
+    libfreetype6-dev \
+    libharfbuzz-dev \
+    libfribidi-dev \
+    libtiff-dev \
+    zlib1g-dev \
+    python3-pip \
+    python3-dev \
+    wget \
+    && rm -rf /var/lib/apt/lists/*
+
+#python deps for sceasy; --break-system-packages required on Ubuntu 24.04
+RUN pip3 install --no-cache-dir --break-system-packages \
+    anndata==0.10.7 \
+    loompy==3.0.7
+
+#use Posit Package Manager for prebuilt linux binaries (Ubuntu 24.04 noble)
+ENV RENV_CONFIG_REPOS_OVERRIDE="https://packagemanager.posit.co/cran/__linux__/noble/latest"
+
+RUN Rscript -e "\
+    options(repos = c(CRAN = 'https://packagemanager.posit.co/cran/__linux__/noble/latest')); \
+    install.packages(c( \
+        'remotes', \
+        'BiocManager', \
+        'optparse', \
+        'Matrix', \
+        'future', \
+        'reticulate', \
+        'SoupX', \
+        'harmony', \
+        'leidenbase' \
+    ))"
+
+#Seurat 5 has many deps; install separately so cache layer is useful
+RUN Rscript -e "\
+    options(repos = c(CRAN = 'https://packagemanager.posit.co/cran/__linux__/noble/latest')); \
+    install.packages('Seurat')"
+
+#Bioconductor: scDblFinder, glmGamPoi (required for SCTransform v2)
+RUN Rscript -e "\
+    options(repos = c( \
+        CRAN  = 'https://packagemanager.posit.co/cran/__linux__/noble/latest', \
+        Bioc  = 'https://bioconductor.org/packages/release/bioc' \
+    )); \
+    BiocManager::install(c('scDblFinder', 'SingleCellExperiment', 'glmGamPoi'), ask = FALSE, update = FALSE)"
+
+#GitHub packages: presto, sceasy, SeuratDisk
+RUN Rscript -e "\
+    options(repos = c(CRAN = 'https://packagemanager.posit.co/cran/__linux__/noble/latest')); \
+    remotes::install_github('immunogenomics/presto',    upgrade = 'never'); \
+    remotes::install_github('cellgeni/sceasy',          upgrade = 'never'); \
+    remotes::install_github('mojaveazure/seurat-disk',  upgrade = 'never')"
+
+#smoke-test
+RUN Rscript -e "\
+    library(Seurat); \
+    library(SoupX); \
+    library(scDblFinder); \
+    library(harmony); \
+    library(presto); \
+    library(sceasy); \
+    cat('seurat image ok\n')"
+
+WORKDIR /app
