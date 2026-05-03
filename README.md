@@ -4,10 +4,14 @@ A Nextflow pipeline for harmonizing single-cell (scRNA) and single-nucleus (snRN
 
 ## Pipeline overview
 
-```
-LOAD_COUNTS → AMBIENT_SOUPX → QC_FILTER → DOUBLET_SCDBL
-    → NORMALIZE_SCT → INTEGRATE_HARMONY → CLUSTER_MARKERS → EXPORT_H5AD
-```
+1. LOAD_COUNTS
+2. AMBIENT_SOUPX
+3. QC_FILTER
+4. DOUBLET_SCDBL
+5. NORMALIZE_SCT
+6. INTEGRATE_HARMONY
+7. CLUSTER_MARKERS
+8. EXPORT_H5AD
 
 | Step | Tool | Description |
 |------|------|-------------|
